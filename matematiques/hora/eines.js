@@ -58,7 +58,7 @@
 
   function quarts(body) {
     body.append(h('p', { class: 'say' }, 'El rellotge és com una pizza de 4 trossos. Cada quart són 15 minuts i sempre té el mateix color.'),
-      h('div', { class: 'qllegenda' }, ['1r quart · un quart', '2n quart · dos quarts', '3r quart · tres quarts', '4t quart · en punt'].map((x, i) => h('span', { style: { '--qc': R.QCOLORS[i] } }, x))));
+      h('div', { class: 'qllegenda' }, ['1r quart · un quart', '2n quart · dos quarts', '3r quart · tres quarts', '4t quart · en punt'].map((x, i) => h('span', { style: { '--qc': R.QCOLORS[i], '--qt': R.QTEXT[i] } }, x))));
     manipulable(body, { pas: 15, quarts: true, t: 5 * 60 + 15 });
     body.append(h('p', { class: 'say' }, 'Recorda: els quarts es diuen de l’hora que ve. Si l’agulla curta va del 5 cap al 6, és «un quart de sis».'));
   }
