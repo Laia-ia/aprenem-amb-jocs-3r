@@ -116,7 +116,7 @@
       const hh = (t / 60) % 12, m = t % 60;
       curta.setAttribute('transform', `rotate(${hh * 30})`);
       llarga.setAttribute('transform', `rotate(${m * 6})`);
-      titol.textContent = o.amagaTitol ? 'Rellotge' : 'Rellotge: ' + R.diu(t);
+      titol.textContent = o.ambTitol ? 'Rellotge: ' + R.diu(t) : 'Rellotge d’agulles'; // als exercicis el títol no pot dir l'hora
       quarts.style.display = o.quarts ? '' : 'none';
       curta.style.display = o.curta === false ? 'none' : '';
       llarga.style.display = o.llarga === false ? 'none' : '';

@@ -254,7 +254,7 @@
       const zona = h('div', { class: 'q-zona' });
       card.append(
         h('div', { class: 'q-meta' }, q.retry ? h('span', { class: 'tag tag-warm' }, '🔁 La repassem') : h('span', null, `Pregunta ${fetes + 1} de ${total}`), btnPista),
-        h('p', { class: 'q-txt' }, q.enunciat), q.visual ? q.visual() : null, zona, fb, pistaSlot);
+        h('p', { class: 'q-txt' }, q.enunciat), ...(q.visual ? [q.visual()] : []), zona, fb, pistaSlot);
       function mostraPista() { pistaSlot.replaceChildren(q.pista()); btnPista.disabled = true; }
       let bloqueja = () => {};
       function encert() {
