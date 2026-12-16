@@ -598,7 +598,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .ex-diu { font-weight: 900; color: var(--primary-d, #4343b8); font-size: 1.1rem; }
 .big-diu { font-size: 1.35rem; min-height: 1.6em; }
 .qllegenda { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
-.qllegenda span { background: color-mix(in srgb, var(--qc) 25%, #fff); border: 2px solid var(--qc); border-radius: 99px; padding: 2px 10px; font-weight: 800; font-size: .85rem; }
+.qllegenda span { background: var(--qc); color: var(--qt, #2b2d42); border: 2px solid #2b2d42; border-radius: 99px; padding: 2px 10px; font-weight: 800; font-size: .85rem; }
 .trucs { display: grid; gap: 10px; }
 .truc { display: flex; gap: 12px; align-items: center; }
 .truc p { margin: 0; font-weight: 650; }

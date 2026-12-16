@@ -48,7 +48,7 @@
       3: () => [
         p('Partim el rellotge en 4 quarts, com una pizza. Cada quart són 15 minuts i sempre té el mateix color.'),
         h('div', { class: 'card center' }, R.rellotge({ t: 0, quarts: true, llarga: true, curta: false, amagaTitol: true }).el,
-          h('div', { class: 'qllegenda' }, ['1r quart', '2n quart', '3r quart', '4t quart'].map((x, i) => h('span', { style: { '--qc': R.QCOLORS[i] } }, x)))),
+          h('div', { class: 'qllegenda' }, ['1r quart', '2n quart', '3r quart', '4t quart'].map((x, i) => h('span', { style: { '--qc': R.QCOLORS[i], '--qt': R.QTEXT[i] } }, x)))),
         exemple(2 * 60 + 15, 'L’agulla llarga ha fet 1 quart: és un quart de tres (anem cap a les tres).', { quarts: true }),
         exemple(2 * 60 + 30, '2 quarts: dos quarts de tres.', { quarts: true }),
         exemple(2 * 60 + 45, '3 quarts: tres quarts de tres. Quan faci el 4t quart, seran les tres en punt.', { quarts: true })],
