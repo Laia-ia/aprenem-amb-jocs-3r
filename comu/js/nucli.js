@@ -267,7 +267,7 @@ window.M = {};
     try { fn(main, parts.slice(1), new URLSearchParams(q || '')); }
     catch (e) { console.error(e); main.append(M.h('div', { class: 'card' }, 'Vaja, alguna cosa ha fallat. ', M.h('a', { href: '#/inici' }, "Torna a l'inici"))); }
     M.updateTop();
-    M.$$('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.nav === name || (b.dataset.nav === 'inici' && name === 'taula')));
+    M.$$('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.nav === name || (b.dataset.nav === 'inici' && (name === 'taula' || name === 'nivell'))));
   }
   addEventListener('hashchange', render);
   /* Arrencada de cada pàgina (l'última línia de cada index.html) */

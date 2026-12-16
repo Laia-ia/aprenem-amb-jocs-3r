@@ -5,7 +5,7 @@ Portal de webs per entendre i repassar el que es fa a **3r de primària**. Cada 
 
 Adreça: https://laia-ia.github.io/aprenem-amb-jocs-3r/
 
-Ara hi ha: **Matemàtiques › Taules en joc** i **Llengua catalana › El nom**. Aviat: «Quina hora és?» (rellotge), repartim, números fins al 9.999,
+Ara hi ha: **Matemàtiques › Taules en joc**, **Matemàtiques › Quina hora és?** i **Llengua catalana › El nom**. Aviat: repartim, números fins al 9.999,
 fraccions, mesures i diners, i la pàgina de Llengua catalana.
 
 ## Estructura
@@ -53,14 +53,24 @@ sw.js                         mode sense connexió per a tot el portal
 - El codi d'exportació és compatible amb el de Taules en joc (en totes dues direccions).
 - L'adreça antiga (laia-ia.github.io/taules-en-joc/) porta a `matematiques/taules/`.
 
-## Afegir un tema nou (per exemple, «Quina hora és?»)
+## Quina hora és? (matematiques/hora/)
 
-1. Crea la carpeta `matematiques/hora/` amb el seu `index.html` (copia el de les taules i canvia
+- `rellotge.js` és una peça independent (només necessita `M.h` i `M.svg`) que es pot copiar a altres cursos:
+  l'hora en paraules amb el **sistema català de quarts** (mai «les tres i quart»), el rellotge d'agulles
+  (estàtic o per moure, la curta avança sola), el digital i la recta del temps. Els 4 quarts tenen sempre
+  els mateixos colors (`M.REL.QCOLORS`).
+- `hora.js`: 7 nivells, caixes de Leitner per hora (`conc.hora.fets`), preguntes i motor de pràctica.
+  `nivells.js` (Entén-ho, Trucs, El rellotge, Practica), `eines.js`, `jocs.js`, `app.js` (inici) i `pares.js`.
+- «El meu dia» es guarda a `conc.hora.dia` i els jocs «Ordena el dia» i «Problemes del dia» el fan servir.
+
+## Afegir un tema nou (per exemple, «Repartim»)
+
+1. Crea la carpeta `matematiques/repartim/` amb el seu `index.html` (copia el de les taules i canvia
    `data-concepte`, el títol i els scripts propis).
 2. A `comu/js/cataleg.js`, treu `aviat: true` del tema i posa-hi `href`, `progres` i `pares`.
-3. Crea `matematiques/hora/pares.js` i registra'l amb `M.registraPares({ id, resum, detall })`.
+3. Crea `matematiques/repartim/pares.js` i registra'l amb `M.registraPares({ id, resum, detall })`.
    La zona de pares el mostrarà sol i el comptarà al progrés general de la matèria.
-4. Guarda les dades del tema a `M.me().conc.hora` i suma estrelles amb `M.addStars(n)` (van a la matèria de la pàgina).
+4. Guarda les dades del tema a `M.me().conc.repartim` i suma estrelles amb `M.addStars(n)` (van a la matèria de la pàgina).
 5. Afegeix els fitxers nous a la llista de `sw.js` i puja la versió a `comu/js/versio.js`.
 
 ## Versions publicades
