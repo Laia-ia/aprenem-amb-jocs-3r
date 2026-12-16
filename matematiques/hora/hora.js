@@ -77,7 +77,7 @@
     if (n === 1) return hh * 60;
     if (n === 2) return hh * 60 + M.pick([0, 30, 30]);
     if (n === 3) return hh * 60 + M.pick([0, 15, 30, 45, 15, 45]);
-    if (n === 4) return hh * 60 + M.pick([5, 10, 20, 25, 35, 40, 50, 55, 15, 45, 30, 0]);
+    if (n === 4) return hh * 60 + (Math.random() < 0.08 ? M.pick([0, 15, 30, 45]) : M.pick([5, 10, 20, 25, 35, 40, 50, 55]));
     if (n === 5) { let m; do m = M.rand(0, 59); while (m % 5 === 0 && Math.random() < 0.8); return hh * 60 + m; }
     if (n === 6) return M.rand(0, 23) * 60 + M.rand(0, 11) * 5;
     return M.rand(7, 20) * 60 + M.rand(0, 11) * 5; // nivell 7: inici d'una activitat
@@ -101,6 +101,7 @@
         let w = !f.last ? 1.4 : Math.pow(5 - f.b, 2) * 0.6 + 0.3 + (isDue(f) ? 3 : 0) + Math.min(f.ko, 4) * 0.8;
         if (f.b >= 4 && !isDue(f)) w *= 0.25;
         if (out.some(o => o.t === t)) w *= 0.05;
+        if (n === 4 && t % 15 === 0) w *= 0.12; // al nivell de 5 en 5, gairebé sempre «i cinc» o «menys cinc» (en punt i quarts ja es practiquen abans)
         return { t, w };
       });
       const tot = cands.reduce((s, c) => s + c.w, 0);
@@ -136,8 +137,9 @@
     const box = h('div', { class: 'hint card' });
     const passos = [];
     const opts = { t, petit: true, amagaTitol: true };
+    let extra = false;
     if (n <= 1 || m === 0) {
-      passos.push('Mira l’agulla llarga: si és ben amunt, al 12, és una hora en punt.', 'Ara mira l’agulla curta (la lila): el número on apunta és l’hora.');
+      passos.push('Mira l’agulla llarga: si és ben amunt, al 12, és una hora en punt.', 'Ara mira l’agulla curta (la blava): el número on apunta és l’hora.');
       opts.destaca = 'curta';
     } else if (m % 15 === 0 && n <= 3) {
       passos.push('Mira quants quarts de colors ha recorregut l’agulla llarga des del 12: 1, 2 o 3 quarts.',
@@ -145,16 +147,56 @@
       Object.assign(opts, { quarts: true, destaca: 'llarga' });
     } else if (m % 5 === 0) {
       passos.push('Compta de 5 en 5 des del 12 fins a l’agulla llarga, mirant els números de fora.',
-        'Busca el quart més proper: si en falten 5 per arribar-hi diem «menys cinc»; si l’ha passat per 5, «i cinc».',
+        'Mira a quin paquet és: cada quart va amb el seu «menys cinc» i el seu «i cinc». Si l’agulla encara no ha arribat al quart, «menys cinc»; si l’ha passat, «i cinc».',
         'L’agulla curta et diu cap a quina hora anem.');
-      Object.assign(opts, { anella: true, quarts: true, destaca: 'llarga' });
+      Object.assign(opts, { anella: true, quarts: true, packs: true, destaca: 'llarga' });
+      extra = true;
     } else {
       passos.push('Compta de 5 en 5 fins a la ratlla gran d’abans de l’agulla llarga, i després d’1 en 1 les ratlletes petites.',
         'Si l’agulla llarga és a prop d’un quart (o de les en punt), mira quants minuts falten o quants n’ha passat.');
       Object.assign(opts, { anella: true, quarts: true, destaca: 'llarga' });
+      extra = true;
     }
-    box.append(h('p', { class: 'hint-title' }, '💡 Com ho pots saber'), h('ol', { class: 'hint-steps' }, passos.map(s => h('li', null, s))), R.rellotge(opts).el);
+    box.append(h('p', { class: 'hint-title' }, '💡 Com ho pots saber'), h('ol', { class: 'hint-steps' }, passos.map(s => h('li', null, s))), R.rellotge(opts).el,
+      extra ? h('div', null, h('p', { class: 'small' }, 'Quants minuts hi ha fins al quart d’abans? I fins al que ve? El camí més curt et diu el quart més proper.'), H.rectaQuarts(m, { valors: false })) : null);
     return box;
+  };
+  /* ---------- El quart més proper ----------
+     Cada hora són 4 quarts: 15, 30, 45 i 60 minuts. Per dir l'hora busquem el quart (o l'en punt) més proper
+     a l'agulla llarga: si encara no hi ha arribat, «menys» o «falten»; si ja l'ha passat, «i». */
+  H.QMARQUES = [
+    { m: 0, nom: 'En punt', on: 'al 12', el: 'l’hora en punt' }, { m: 15, nom: 'Un quart', on: 'al 3', el: 'un quart' }, { m: 30, nom: 'Dos quarts', on: 'al 6', el: 'dos quarts' },
+    { m: 45, nom: 'Tres quarts', on: 'al 9', el: 'tres quarts' }, { m: 60, nom: 'En punt', on: 'al 12', el: 'l’hora en punt' }];
+  H.quartProper = m => { const q = Math.round(m / 15); return { q, dist: Math.abs(m - 15 * q), passa: m > 15 * q, abans: Math.floor(m / 15), despres: Math.floor(m / 15) + 1 }; };
+  /* Recta de 0 a 60 minuts amb els 4 quarts de colors. Amb m, hi posa l'agulla i els dos camins fins als quarts del costat;
+     valors: false amaga els minuts (per a les pistes: no diu el resultat) */
+  H.rectaQuarts = function (m, { valors = true, packs = true } = {}) {
+    const S = M.svg, W = 330, X0 = 22, X1 = W - 22, Y = 64, x = v => X0 + (X1 - X0) * v / 60;
+    const svg = S('svg', { class: 'recta recta-quarts', viewBox: `0 0 ${W} 118`, role: 'img',
+      'aria-label': m == null ? 'Recta dels minuts: 15, 30, 45 i 60' : valors ? `Minut ${m}: el quart més proper és a ${H.quartProper(m).dist} minuts` : 'Recta dels minuts amb l’agulla llarga' });
+    // paquets: cada quart amb el seu «menys cinc» i el seu «i cinc» (−5 … +5)
+    if (packs) for (let k = 0; k <= 4; k++) { const a = Math.max(0, k * 15 - 5.8), b = Math.min(60, k * 15 + 5.8);
+      svg.append(S('rect', { x: x(a) - (k === 0 ? 8 : 0), y: Y - 20, width: x(b) - x(a) + (k === 0 || k === 4 ? 8 : 0), height: 40, rx: 12, fill: '#efeadf', stroke: '#2b2d42', 'stroke-width': 1.5 })); }
+    for (let i = 0; i < 4; i++) svg.append(S('rect', { x: x(i * 15), y: Y - 7, width: x(15) - x(0), height: 14, fill: R.QCOLORS[i], stroke: '#2b2d42', 'stroke-width': 1.5 }));
+    for (let v = 0; v <= 60; v += 5) {
+      const gran = v % 15 === 0;
+      svg.append(S('line', { x1: x(v), y1: Y - (gran ? 13 : 7), x2: x(v), y2: Y + (gran ? 13 : 7), stroke: '#2b2d42', 'stroke-width': gran ? 3 : 1.5 }));
+      if (gran) svg.append(S('text', { x: x(v), y: Y + 30, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, fill: '#2b2d42' }, String(v)),
+        S('text', { x: x(v), y: Y + 46, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#2b2d42' }, ['en punt', '1 quart', '2 quarts', '3 quarts', '4 quarts'][v / 15]));
+    }
+    if (m != null && m > 0 && m < 60) {
+      const qp = H.quartProper(m);
+      const camins = m % 15 ? [qp.abans * 15, qp.despres * 15] : [];
+      camins.forEach(dest => {
+        const curt = dest === qp.q * 15, mid = (x(m) + x(dest)) / 2, alt = 16, esq = dest < m;
+        // cada etiqueta cap al seu costat, perquè no es trepitgin quan els camins són curts
+        svg.append(S('path', { d: `M${x(m)} ${Y - 10} Q${mid} ${Y - 10 - alt * 2} ${x(dest)} ${Y - 10}`, fill: 'none', stroke: '#2b2d42', 'stroke-width': valors && curt ? 4 : 2, 'stroke-dasharray': valors && curt ? null : '5 4' }),
+          S('text', { x: esq ? Math.min(mid, x(m) - 6) : Math.max(mid, x(m) + 6), y: Y - 16 - alt, 'text-anchor': esq ? 'end' : 'start', 'font-size': 13, 'font-weight': 900, fill: '#2b2d42' }, valors ? (curt ? '★ ' : '') + Math.abs(m - dest) + ' min' : '?'));
+      });
+      svg.append(S('circle', { cx: x(m), cy: Y, r: 8, fill: R.LLARGA, stroke: '#fff', 'stroke-width': 2.5 }));
+      if (valors) svg.append(S('text', { x: x(m), y: Y + 30, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: R.CURTA }, m % 15 ? String(m) : ''));
+    }
+    return svg;
   };
   H.pistaDia = function (t) {
     const hh = Math.floor(t / 60);
@@ -185,9 +227,24 @@
     const nv = H.nivell(n);
     const clau = H.clau(n, t);
     if (n <= 5) {
-      tipus = tipus || M.pick(n === 1 ? ['llegeix', 'posa', 'digital', 'quin'] : ['llegeix', 'llegeix', 'posa', 'digital', 'quin', 'escrit']);
+      const m = t % 60;
+      tipus = tipus || M.pick(n === 1 ? ['llegeix', 'posa', 'digital', 'quin'] : n >= 4 && m % 15 ? ['llegeix', 'llegeix', 'posa', 'digital', 'quin', 'escrit', 'proper', 'passa'] : ['llegeix', 'llegeix', 'posa', 'digital', 'quin', 'escrit']);
+      if ((tipus === 'proper' || tipus === 'passa') && !(m % 15)) tipus = 'llegeix';
       const pista = () => H.pista(t, n);
       const solucio = () => h('div', { class: 'center' }, R.rellotge({ t, petit: true }).el, h('p', { class: 'say' }, R.diu(t, { punt: true }) + ' (' + R.dig(t) + ')'));
+      if (tipus === 'proper' || tipus === 'passa') {
+        const qp = H.quartProper(m), marca = H.QMARQUES[qp.q];
+        const visual = () => R.rellotge({ t, anella: true, quarts: true, packs: n === 4, curta: false, amagaTitol: true }).el;
+        const pistaQ = () => h('div', { class: 'hint card' }, h('p', { class: 'hint-title' }, '💡 Com ho pots saber'),
+          h('ol', { class: 'hint-steps' }, h('li', null, 'Mira el número de fora on és l’agulla llarga.'), h('li', null, 'Compta els minuts fins al quart d’abans i fins al quart que ve. El camí més curt guanya.')),
+          H.rectaQuarts(m, { valors: false }));
+        const solQ = () => h('div', { class: 'center' }, H.rectaQuarts(m), h('p', { class: 'say' },
+          `L’agulla és al minut ${m}. El més proper és ${marca.el} (${marca.on}), a ${qp.dist} ${qp.dist === 1 ? 'minut' : 'minuts'}: ${qp.passa ? 'ja l’ha passat' : 'encara hi ha d’arribar'}.`));
+        if (tipus === 'proper') return { clau, n, tipus: 'opcions', enunciat: 'Quin quart és més a prop de l’agulla llarga?', visual, pista: pistaQ, solucio: solQ,
+          opcions: M.shuffle(H.QMARQUES.slice(0, 4).map((x, i) => ({ v: i, s: `${x.nom} (${x.on})`, ok: qp.q % 4 === i }))) };
+        return { clau, n, tipus: 'opcions', enunciat: `El més proper és ${marca.el} (${marca.on}). L’agulla llarga ja l’ha passat o encara hi ha d’arribar?`, visual, pista: pistaQ, solucio: solQ,
+          opcions: [{ v: 1, s: '✅ Ja l’ha passat: diem «i…»', ok: qp.passa }, { v: 0, s: '⏳ Encara hi ha d’arribar: diem «menys…» o «falten…»', ok: !qp.passa }] };
+      }
       if (tipus === 'llegeix') return { clau, n, tipus: 'opcions', enunciat: 'Quina hora és?', visual: () => R.rellotge({ t }).el, opcions: H.opcions(t, n, paraules), pista, solucio };
       if (tipus === 'digital') return { clau, n, tipus: 'opcions', enunciat: 'Quina hora marca el rellotge digital?', visual: () => R.rellotge({ t }).el, opcions: H.opcions(t, n, x => R.dig(x)), pista, solucio, gran: true };
       if (tipus === 'escrit') return { clau, n, tipus: 'opcions', enunciat: 'Com es diu aquesta hora?', visual: () => R.digital(t), opcions: H.opcions(t, n, paraules), pista, solucio };

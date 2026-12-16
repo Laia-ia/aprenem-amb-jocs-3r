@@ -51,9 +51,9 @@
   }
 
   function anella(body) {
-    body.append(h('p', { class: 'say' }, 'Per fora hi ha els minuts. Comptem de 5 en 5, com la taula del 5. Quan ja te’ls sàpigues, amaga’ls!'));
-    let mostra = true;
-    manipulable(body, { pas: 5, anella: true, t: 2 * 60 + 20 }, r => h('button', { class: 'btn btn-soft', type: 'button', onclick: e => { mostra = !mostra; r.opcions({ anella: mostra }); e.currentTarget.textContent = mostra ? '🙈 Amaga els minuts' : '👀 Mostra els minuts'; } }, '🙈 Amaga els minuts'));
+    body.append(h('p', { class: 'say' }, 'Per fora hi ha els minuts. Comptem de 5 en 5, com la taula del 5. Els paquets ajunten cada quart amb el seu «menys cinc» i el seu «i cinc». Quan ja te’ls sàpigues, amaga’ls!'));
+    let mostra = true, packs = true;
+    manipulable(body, { pas: 5, anella: true, packs, t: 2 * 60 + 20 }, r => h('div', { class: 'row-btns center-btns' }, h('button', { class: 'btn btn-soft', type: 'button', 'aria-pressed': 'true', onclick: e => { packs = !packs; r.opcions({ packs }); e.currentTarget.setAttribute('aria-pressed', String(packs)); } }, '📦 Paquets'), h('button', { class: 'btn btn-soft', type: 'button', onclick: e => { mostra = !mostra; r.opcions({ anella: mostra }); e.currentTarget.textContent = mostra ? '🙈 Amaga els minuts' : '👀 Mostra els minuts'; } }, '🙈 Amaga els minuts')));
   }
 
   function quarts(body) {
