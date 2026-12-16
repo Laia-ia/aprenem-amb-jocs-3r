@@ -26,7 +26,7 @@
       main.append(h('div', { class: 'welcome' },
         h('div', { class: 'welcome-art', 'aria-hidden': 'true' }, ['🔢', '✖️', '🕒', '📖', '⭐', '🌱'].map((e, i) => h('span', { style: { animationDelay: i * 0.15 + 's' } }, e))),
         h('h1', null, 'Aprenem amb jocs 3r'),
-        h('p', null, 'Jocs per entendre i repassar el que fem a 3r: les taules de multiplicar i, aviat, el rellotge i molt més.'),
+        h('p', null, 'Jocs per entendre i repassar el que fem a 3r: les taules de multiplicar, el nom en català i, aviat, el rellotge i molt més.'),
         h('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: create }, 'Comencem! →'),
         h('p', { class: 'muted small' }, 'Tot es guarda en aquest aparell. No cal internet ni cap compte.'),
         M.nuvol && M.nuvol.available ? h('p', { class: 'muted small' }, 'Ja teniu un compte de família? Entreu-hi a la ', h('a', { href: '#/pares' }, 'zona de pares'), ' i apareixeran els vostres infants.') : null));
