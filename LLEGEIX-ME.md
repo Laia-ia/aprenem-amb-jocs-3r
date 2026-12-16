@@ -5,7 +5,7 @@ Portal de webs per entendre i repassar el que es fa a **3r de primària**. Cada 
 
 Adreça: https://laia-ia.github.io/aprenem-amb-jocs-3r/
 
-Ara hi ha: **Matemàtiques › Taules en joc**. Aviat: «Quina hora és?» (rellotge), repartim, números fins al 9.999,
+Ara hi ha: **Matemàtiques › Taules en joc** i **Llengua catalana › El nom**. Aviat: «Quina hora és?» (rellotge), repartim, números fins al 9.999,
 fraccions, mesures i diners, i la pàgina de Llengua catalana.
 
 ## Estructura
@@ -19,6 +19,12 @@ matematiques/taules/          Taules en joc (un tema = una carpeta)
   visuals.js, taula.js        material visual, trucs i pantalla de cada taula
   eines.js, jocs.js           caixa d'eines i jocs
   app.js                      inici del tema (Avui et proposo, repàs, taules)
+  pares.js                    mòdul del tema per a la zona de pares
+catala/index.html             pàgina de Llengua catalana (segueix l'ordre del llibre de l'escola, ProDigi 3r)
+catala/nom/                   El nom: comú o propi, gènere i nombre (unitats 3 i 5)
+  paraules.js                 banc de paraules propi, frases i progrés del tema (conc.nom)
+  nom.js, entendre.js         preguntes, inici, «Entén-ho» (4 parts) i pràctica
+  jocs.js, nom.css            Classifica, Majúscules perdudes, Memòria i Caça l'error; estils propis
   pares.js                    mòdul del tema per a la zona de pares
 comu/                         part comuna a totes les webs del curs
   js/nucli.js                 dades, perfils, estrelles per matèria, àlbum, finestres, teclat, navegació
