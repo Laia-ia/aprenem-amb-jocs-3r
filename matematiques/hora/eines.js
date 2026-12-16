@@ -8,6 +8,7 @@
     { id: 'rellotge', e: '🕰️', t: 'Rellotge per moure', d: 'Mou l’agulla llarga i mira com avança la curta.', c: '#5b5bd6' },
     { id: 'anella', e: '🔢', t: 'L’anella dels minuts', d: 'Els minuts de 5 en 5 per fora del rellotge.', c: '#e64a4a' },
     { id: 'quarts', e: '🍕', t: 'El rellotge de quarts', d: 'Quatre quarts, sempre dels mateixos colors.', c: '#f0a020' },
+    { id: 'barra', e: '📊', t: 'La barra dels minuts', d: 'Suma o resta 5 minuts i mira com canvia el nom de l’hora.', c: '#A9592A' },
     { id: 'curta', e: '🐢', t: 'Només l’agulla curta', d: 'Endevina l’hora a ull, sense la llarga.', c: '#2fb67c' },
     { id: 'recta', e: '📏', t: 'Recta del temps', d: 'Salts per saber quant dura i quan acaba.', c: '#7b68ee' },
     { id: 'dia', e: '🗓️', t: 'El meu dia', d: 'Posa l’hora de les coses que fas cada dia.', c: '#16a5a0' }
@@ -24,7 +25,7 @@
     main.append(M.pageHead(t.t, { back: 'eines', emoji: t.e, sub: t.d, color: t.c }));
     const body = h('div');
     main.append(body);
-    ({ rellotge, anella, quarts, curta, recta: H.einaRecta, dia: H.einaDia }[t.id])(body);
+    ({ rellotge, anella, quarts, curta, barra: H.einaBarra, recta: H.einaRecta, dia: H.einaDia }[t.id])(body);
     H.eina(t.id);
   };
 
@@ -97,29 +98,52 @@
 
   /* Rellotge de 24 hores: agulles + matí/tarda + digital de 24 h */
   H.einaDia24 = function (body) {
-    let tarda = true;
+    // d24: l'hora del dia (0–1439). Quan les agulles passen de les 12, canvia sola de matí a tarda (i de nit a matí)
+    let d24 = 15 * 60 + 30;
     const out = h('div', { 'aria-live': 'polite' });
-    const r = R.rellotgeMou({ t: 3 * 60 + 30, pas: 5, onChange: pinta });
+    const r = R.rellotgeMou({ t: d24 % 720, pas: 5, onChange: (t, delta = 0) => { d24 = ((d24 + delta) % 1440 + 1440) % 1440; paintSeg(); pinta(); } });
     const seg = h('div', { class: 'seg' });
-    const dia = () => (r.get() % 720) + (tarda ? 720 : 0);
+    const dia = () => d24;
     const paintSeg = () => seg.replaceChildren(...[[false, '🌙🌅 De 0 a 12 h'], [true, '☀️🌆 De 12 a 24 h']].map(([v, t]) =>
-      h('button', { class: 'seg-btn' + (v === tarda ? ' on' : ''), type: 'button', 'aria-pressed': String(v === tarda), onclick: () => { tarda = v; paintSeg(); pinta(); } }, t)));
+      h('button', { class: 'seg-btn' + (v === d24 >= 720 ? ' on' : ''), type: 'button', 'aria-pressed': String(v === d24 >= 720), onclick: () => { d24 = (d24 % 720) + (v ? 720 : 0); paintSeg(); pinta(); } }, t)));
     function pinta() { out.replaceChildren(R.digital(dia(), true), h('p', { class: 'ex-diu big-diu' }, R.diu(dia(), { moment: true, punt: true })), H.franja(dia(), { activitats: H.dia() })); }
     body.append(h('div', { class: 'card center' }, h('p', { class: 'muted small' }, 'El rellotge d’agulles fa dues voltes cada dia. Tria quina volta és i mou les agulles.'), seg, r.wrap, out));
     paintSeg(); pinta();
     H.eina('dia24');
   };
 
+  /* ---------- La barra dels minuts: +5 / −5 i el nom de l'hora ---------- */
+  H.einaBarra = function (body, t0 = 2 * 60) {
+    let t = t0, abans = null;
+    const rell = h('div'), barra = h('div'), diu = h('p', { class: 'ex-diu big-diu center', 'aria-live': 'polite' }), dig = h('div', { class: 'center' }), canvi = h('p', { class: 'muted center barra-canvi' });
+    const pinta = () => {
+      const m = t % 60;
+      rell.replaceChildren(R.rellotge({ t, anella: true, quarts: true, packs: true, petit: true }).el);
+      barra.replaceChildren(H.rectaQuarts(m, { salts: 'sense' }));
+      diu.textContent = R.diu(t, { punt: true });
+      dig.replaceChildren(R.digital(t, false, 'digital-petit'));
+      canvi.textContent = abans == null ? 'Toca +5 i mira com canvia el nom.' : 'Abans: ' + R.diu(abans).toLowerCase() + '.';
+    };
+    const mou = d => { abans = t; t = ((t + d) % 720 + 720) % 720; pinta(); };
+    const b = (txt, d, aria) => h('button', { class: 'btn ' + (Math.abs(d) === 5 ? 'btn-primary' : 'btn-soft btn-sm'), type: 'button', 'aria-label': aria, onclick: () => mou(d) }, txt);
+    body.append(h('div', { class: 'card center' },
+      h('p', { class: 'say' }, 'Cada salt són 5 minuts. Fixa’t quan l’agulla entra en un paquet («menys cinc»), quan arriba al quart i quan en surt («i cinc»).'),
+      rell, barra,
+      h('div', { class: 'row-btns center-btns' }, b('− 1', -1, 'Treu 1 minut'), b('− 5 min', -5, 'Treu 5 minuts'), b('+ 5 min', 5, 'Suma 5 minuts'), b('+ 1', 1, 'Suma 1 minut')),
+      diu, dig, canvi));
+    pinta();
+  };
+
   /* ---------- El meu dia ---------- */
   const EMOJIS = ['🎨', '🎹', '⚽', '🏊', '📚', '🧸', '🐶', '🚲', '🎮', '🩰', '🥋', '🍎'];
   async function triaHora(titol, t0) {
-    let tarda = t0 >= 720;
-    const r = R.rellotgeMou({ t: t0 % 720, pas: 5, onChange: () => pinta() });
+    let d24 = ((t0 % 1440) + 1440) % 1440; // passa sol de matí a tarda en moure les agulles més enllà de les 12
+    const r = R.rellotgeMou({ t: d24 % 720, pas: 5, onChange: (t, delta = 0) => { d24 = ((d24 + delta) % 1440 + 1440) % 1440; paintSeg(); pinta(); } });
     const out = h('p', { class: 'ex-diu center', 'aria-live': 'polite' });
     const seg = h('div', { class: 'seg' });
-    const dia = () => r.get() + (tarda ? 720 : 0);
+    const dia = () => d24;
     const paintSeg = () => seg.replaceChildren(...[[false, 'Nit i matí'], [true, 'Migdia, tarda i vespre']].map(([v, t]) =>
-      h('button', { class: 'seg-btn' + (v === tarda ? ' on' : ''), type: 'button', onclick: () => { tarda = v; paintSeg(); pinta(); } }, t)));
+      h('button', { class: 'seg-btn' + (v === d24 >= 720 ? ' on' : ''), type: 'button', 'aria-pressed': String(v === d24 >= 720), onclick: () => { d24 = (d24 % 720) + (v ? 720 : 0); paintSeg(); pinta(); } }, t)));
     function pinta() { out.textContent = R.dig(dia(), true) + ' · ' + R.diu(dia(), { moment: true }); }
     paintSeg(); pinta();
     const ok = await M.modal(h('div', null, h('h2', null, titol), seg, r.wrap, out), { buttons: [{ label: 'Cancel·la', value: false }, { label: 'Desa', value: true, primary: true }] });

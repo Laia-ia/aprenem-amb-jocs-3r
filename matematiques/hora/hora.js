@@ -170,13 +170,17 @@
   H.quartProper = m => { const q = Math.round(m / 15); return { q, dist: Math.abs(m - 15 * q), passa: m > 15 * q, abans: Math.floor(m / 15), despres: Math.floor(m / 15) + 1 }; };
   /* Recta de 0 a 60 minuts amb els 4 quarts de colors. Amb m, hi posa l'agulla i els dos camins fins als quarts del costat;
      valors: false amaga els minuts (per a les pistes: no diu el resultat) */
-  H.rectaQuarts = function (m, { valors = true, packs = true } = {}) {
+  /* opcions: camins (els dos camins fins als quarts del costat), salts (salts de 5 en 5 des del 0 fins a l'agulla),
+     onPack(k, rect) fa tocables els paquets (k = 0…4: en punt, 1, 2, 3 quarts, en punt de l'hora que ve) */
+  H.rectaQuarts = function (m, { valors = true, packs = true, camins: ambCamins = true, salts = false, onPack = null } = {}) {
     const S = M.svg, W = 330, X0 = 22, X1 = W - 22, Y = 64, x = v => X0 + (X1 - X0) * v / 60;
     const svg = S('svg', { class: 'recta recta-quarts', viewBox: `0 0 ${W} 118`, role: 'img',
       'aria-label': m == null ? 'Recta dels minuts: 15, 30, 45 i 60' : valors ? `Minut ${m}: el quart més proper és a ${H.quartProper(m).dist} minuts` : 'Recta dels minuts amb l’agulla llarga' });
     // paquets: cada quart amb el seu «menys cinc» i el seu «i cinc» (−5 … +5)
+    const capses = [];
     if (packs) for (let k = 0; k <= 4; k++) { const a = Math.max(0, k * 15 - 5.8), b = Math.min(60, k * 15 + 5.8);
-      svg.append(S('rect', { x: x(a) - (k === 0 ? 8 : 0), y: Y - 20, width: x(b) - x(a) + (k === 0 || k === 4 ? 8 : 0), height: 40, rx: 12, fill: '#efeadf', stroke: '#2b2d42', 'stroke-width': 1.5 })); }
+      const r = S('rect', { class: 'rq-pack', x: x(a) - (k === 0 ? 8 : 0), y: Y - 20, width: x(b) - x(a) + (k === 0 || k === 4 ? 8 : 0), height: 40, rx: 12, fill: '#efeadf', stroke: '#2b2d42', 'stroke-width': 1.5 });
+      capses.push(r); svg.append(r); }
     for (let i = 0; i < 4; i++) svg.append(S('rect', { x: x(i * 15), y: Y - 7, width: x(15) - x(0), height: 14, fill: R.QCOLORS[i], stroke: '#2b2d42', 'stroke-width': 1.5 }));
     for (let v = 0; v <= 60; v += 5) {
       const gran = v % 15 === 0;
@@ -186,7 +190,10 @@
     }
     if (m != null && m > 0 && m < 60) {
       const qp = H.quartProper(m);
-      const camins = m % 15 ? [qp.abans * 15, qp.despres * 15] : [];
+      const camins = m % 15 && ambCamins ? [qp.abans * 15, qp.despres * 15] : [];
+      if (salts) for (let v = 0; v + 5 <= m; v += 5) // salts de 5 minuts, com la taula del 5
+        svg.append(S('path', { d: `M${x(v)} ${Y - 10} Q${x(v + 2.5)} ${Y - 30} ${x(v + 5)} ${Y - 10}`, fill: 'none', stroke: R.CURTA, 'stroke-width': 2.5 }),
+          salts === 'sense' ? null : S('text', { x: x(v + 5), y: Y - 24, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 900, fill: R.CURTA }, String(v + 5))); // 'sense': només els salts, sense números (pista)
       camins.forEach(dest => {
         const curt = dest === qp.q * 15, mid = (x(m) + x(dest)) / 2, alt = 16, esq = dest < m;
         // cada etiqueta cap al seu costat, perquè no es trepitgin quan els camins són curts
@@ -196,6 +203,16 @@
       svg.append(S('circle', { cx: x(m), cy: Y, r: 8, fill: R.LLARGA, stroke: '#fff', 'stroke-width': 2.5 }));
       if (valors) svg.append(S('text', { x: x(m), y: Y + 30, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: R.CURTA }, m % 15 ? String(m) : ''));
     }
+    if (onPack) capses.forEach((r, k) => {
+      // una zona tocable a sobre de cada paquet (també amb el teclat)
+      const zona = S('rect', { class: 'rq-hit', x: r.getAttribute('x'), y: Y - 26, width: r.getAttribute('width'), height: 52, rx: 12, fill: 'transparent', tabindex: 0, role: 'button',
+        'aria-label': ['Paquet d’en punt', 'Paquet d’un quart', 'Paquet de dos quarts', 'Paquet de tres quarts', 'Paquet d’en punt de l’hora que ve'][k] });
+      const tria = () => onPack(k, r);
+      zona.addEventListener('click', tria);
+      zona.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tria(); } });
+      svg.append(zona);
+    });
+    if (onPack) svg.setAttribute('role', 'group');
     return svg;
   };
   H.pistaDia = function (t) {
