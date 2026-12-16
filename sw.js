@@ -13,7 +13,10 @@ const FILES = [
   './matematiques/taules/jocs.js', './matematiques/taules/taula.js', './matematiques/taules/eines.js',
   './matematiques/taules/app.js', './matematiques/taules/pares.js',
   './matematiques/hora/index.html', './matematiques/hora/rellotge.js', './matematiques/hora/hora.js', './matematiques/hora/nivells.js',
-  './matematiques/hora/eines.js', './matematiques/hora/jocs.js', './matematiques/hora/app.js', './matematiques/hora/pares.js'
+  './matematiques/hora/eines.js', './matematiques/hora/jocs.js', './matematiques/hora/app.js', './matematiques/hora/pares.js',
+  './catala/index.html',
+  './catala/nom/index.html', './catala/nom/nom.css', './catala/nom/paraules.js', './catala/nom/nom.js',
+  './catala/nom/entendre.js', './catala/nom/jocs.js', './catala/nom/pares.js'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('aprenem-3r-') && k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
