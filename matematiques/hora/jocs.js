@@ -295,7 +295,7 @@
     const tipus = M.pick(['quan', 'falta', 'falta', 'entre']);
     if (tipus === 'quan') {
       return { clau: null, tipus: 'opcions', enunciat: `${a.e} A quina hora: «${a.nom}»?`, visual: () => R.digital(a.t, true),
-        opcions: H.opcions24(a.t, x => R.diu(x, { moment: true })), pista: () => H.pistaDia(a.t), solucio: () => h('p', { class: 'say center' }, R.diu(a.t, { moment: true, punt: true })) };
+        opcions: H.opcions24(a.t, x => R.aLes(x, { moment: true })), pista: () => H.pistaDia(a.t), solucio: () => h('p', { class: 'say center' }, R.aLes(a.t, { moment: true, punt: true })) };
     }
     if (tipus === 'falta') {
       const ara = a.t - M.pick([10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90]);

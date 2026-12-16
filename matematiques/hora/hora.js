@@ -283,8 +283,8 @@
     const ACT = M.pick([['🎬', 'La pel·lícula'], ['⚽', 'L’entrenament'], ['🎹', 'La classe de música'], ['🏊', 'La piscina'], ['🎂', 'La festa'], ['🧪', 'El taller']]);
     if (tipus === 'sera') {
       return { clau: H.clau(7, dur), n, tipus: 'opcions', enunciat: `${ACT[0]} ${ACT[1]} comença a l’hora del rellotge i dura ${R.durada(dur)}. A quina hora acaba?`,
-        visual: () => R.rellotge({ t: des }).el, opcions: H.opcionsDurada(fins, x => R.diu(x)), pista: () => H.pistaDurada(des, fins, true),
-        solucio: () => h('div', { class: 'center' }, R.recta(des, fins, { salts: R.saltsNaturals(des, fins) }), h('p', { class: 'say' }, 'Acaba quan ' + R.diu(fins).toLowerCase() + '.')) };
+        visual: () => R.rellotge({ t: des }).el, opcions: H.opcionsDurada(fins, x => R.aLes(x)), pista: () => H.pistaDurada(des, fins, true),
+        solucio: () => h('div', { class: 'center' }, R.recta(des, fins, { salts: R.saltsNaturals(des, fins) }), h('p', { class: 'say' }, 'Acaba ' + R.aLes(fins, { punt: true }).toLowerCase())) };
     }
     return { clau: H.clau(7, dur), n, tipus: 'teclat', enunciat: `${ACT[0]} ${ACT[1]} comença a les ${R.dig(des)} i acaba a les ${R.dig(fins)}. Quants minuts dura?`,
       visual: () => h('div', { class: 'duo' }, R.rellotge({ t: des, petit: true }).el, h('span', { class: 'duo-fl' }, '→'), R.rellotge({ t: fins, petit: true }).el),
