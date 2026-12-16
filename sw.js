@@ -6,12 +6,14 @@ const FILES = [
   './', './index.html', './privacitat.html', './manifest.webmanifest',
   './img/icona.svg', './img/icona-180.png', './img/icona-192.png', './img/icona-512.png',
   './comu/css/estils.css',
-  './comu/js/versio.js', './comu/js/nucli.js', './comu/js/cataleg.js', './comu/js/combina.js',
+  './comu/js/versio.js', './comu/js/nucli.js', './comu/js/cataleg.js', './comu/js/combina.js', './comu/js/final.js',
   './comu/js/nuvol-config.js', './comu/js/nuvol.js', './comu/js/portal.js', './comu/js/materia.js', './comu/js/pares.js',
   './matematiques/index.html',
   './matematiques/taules/index.html', './matematiques/taules/taules.js', './matematiques/taules/visuals.js',
   './matematiques/taules/jocs.js', './matematiques/taules/taula.js', './matematiques/taules/eines.js',
-  './matematiques/taules/app.js', './matematiques/taules/pares.js'
+  './matematiques/taules/app.js', './matematiques/taules/pares.js',
+  './matematiques/hora/index.html', './matematiques/hora/rellotge.js', './matematiques/hora/hora.js', './matematiques/hora/nivells.js',
+  './matematiques/hora/eines.js', './matematiques/hora/jocs.js', './matematiques/hora/app.js', './matematiques/hora/pares.js'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('aprenem-3r-') && k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

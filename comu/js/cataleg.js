@@ -22,7 +22,14 @@
       // taules estudiades (de les 11)
       progres: p => ({ fets: Object.keys(p.studied || {}).filter(n => +n >= 0 && +n <= 10).length, total: 11 })
     },
-    { id: 'hora', mat: 'mat', nom: 'Quina hora és?', e: '🕒', color: '#16a5a0', aviat: true, desc: 'El rellotge d’agulles i el digital, i quant falta.' },
+    {
+      id: 'hora', mat: 'mat', nom: 'Quina hora és?', e: '🕒', color: '#16a5a0',
+      href: 'matematiques/hora/index.html',
+      pares: ['matematiques/hora/rellotge.js', 'matematiques/hora/hora.js', 'matematiques/hora/eines.js', 'matematiques/hora/pares.js'],
+      desc: 'El rellotge d’agulles i el digital, amb quarts, i quant falta.',
+      // nivells estudiats (dels 7)
+      progres: p => ({ fets: Object.keys(((p.conc || {}).hora || {}).estudiats || {}).length, total: 7 })
+    },
     { id: 'repartim', mat: 'mat', nom: 'Repartim', e: '🍪', color: '#f08a24', aviat: true, desc: 'La divisió: repartir a parts iguals.' },
     { id: 'nombres', mat: 'mat', nom: 'Números fins al 9.999', e: '🔟', color: '#e2ab00', aviat: true, desc: 'Unitats, desenes, centenes i milers.' },
     { id: 'fraccions', mat: 'mat', nom: 'Fraccions', e: '🍕', color: '#ec5f9e', aviat: true, desc: 'Meitats, terços i quarts per veure-les.' },
