@@ -88,7 +88,7 @@
     // el comptador va de 5 en 5
     const sel = h('div', { class: 'chips center-chips' }, [15, 30, 45, 60, 90, 120].map(v => h('button', { class: 'chip', type: 'button', onclick: () => { dur = v; st.setValue(v); dibuixa(); } }, R.durada(v))));
     function dibuixa() {
-      zona.replaceChildren(R.recta(des, des + dur, { salts: R.saltsNaturals(des, des + dur) }),
+      zona.replaceChildren(H.dosCamins(des, des + dur),
         h('p', { class: 'say center' }, `Comença: ${R.diu(des).toLowerCase()} (${R.dig(des)}). Dura ${R.durada(dur)}.`),
         h('p', { class: 'ex-diu center' }, `Acaba: ${R.diu(des + dur).toLowerCase()} (${R.dig(des + dur)}).`));
     }

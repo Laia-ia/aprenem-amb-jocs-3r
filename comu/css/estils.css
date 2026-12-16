@@ -601,6 +601,9 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .qllegenda span { background: var(--qc); color: var(--qt, #2b2d42); border: 2px solid #2b2d42; border-radius: 99px; padding: 2px 10px; font-weight: 800; font-size: .85rem; }
 .trucs { display: grid; gap: 10px; }
 .q-minuts span { font-size: .95rem; }
+.hint-sub { font-weight: 900; margin: 8px 0 2px; }
+.dos-camins { display: grid; gap: 8px; }
+.cami { border: 2px dashed #d8d2c4; border-radius: 14px; padding: 4px 6px; }
 .rq-hit { cursor: pointer; }
 .rq-hit:focus-visible { outline: none; stroke: #ffc93c; stroke-width: 4; }
 .salta-barra { margin: 4px 0; }

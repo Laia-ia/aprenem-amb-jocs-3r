@@ -113,9 +113,13 @@
         p('Per saber si és de dia o de nit diem el moment: del matí, del migdia, de la tarda, del vespre o de la nit.')],
       7: () => [
         p('Per saber quant dura una cosa, o a quina hora acabarà, fem salts a la recta del temps.'),
-        h('div', { class: 'card' }, R.recta(9 * 60 + 40, 11 * 60 + 15, { salts: R.saltsNaturals(9 * 60 + 40, 11 * 60 + 15) }),
+        p('Hi ha dos camins. Tots dos donen el mateix: tria el que et vagi millor.'),
+        h('div', { class: 'card' }, h('p', { class: 'hint-sub' }, H.METODES[0].nom), R.recta(9 * 60 + 40, 11 * 60 + 15, { salts: R.saltsNaturals(9 * 60 + 40, 11 * 60 + 15) }),
           p('De 9:40 a 11:15: primer saltem fins a les 10 en punt (+20 min), després una hora sencera (+1 h) i al final els minuts que queden (+15 min).'),
-          p('Sumem els salts: 1 hora i 35 minuts.')),
+          p('Sumem els salts: 20 min + 1 h + 15 min = 1 hora i 35 minuts.')),
+        h('div', { class: 'card' }, h('p', { class: 'hint-sub' }, H.METODES[1].nom), R.recta(9 * 60 + 40, 11 * 60 + 15, { salts: R.saltsQuarts(9 * 60 + 40, 11 * 60 + 15) }),
+          p('De 9:40 a 11:15: primer una hora sencera (+1 h, arribem a les 10:40). Després quarts: +1 quart (10:55) i +1 quart més (11:10). Un altre quart ens passaria, així que al final els minuts que queden (+5 min).'),
+          p('Sumem els salts: 1 h + 2 quarts (30 min) + 5 min = 1 hora i 35 minuts.')),
         p('Recorda: 1 hora = 60 minuts. Mitja hora = 30 minuts. Un quart = 15 minuts.')]
     };
     body.append(...E[n](), h('div', { class: 'row-btns center-btns' },
@@ -138,7 +142,7 @@
     5: [['🔍', 'Compta primer de 5 en 5 fins a la ratlla gran, i després d’1 en 1.'], ['⏩', 'Mira si és més a prop del quart d’abans (i… minuts) o del que ve (falten… minuts).'],
       ['🧲', 'Minut 13: fins al 0 hi ha 13, fins al 15 només 2. Guanya el 15: falten 15 − 13 = 2 minuts per a un quart.']],
     6: [['➖', 'Si el digital passa de 12, treu-ne 12: 17:00 → les 5 de la tarda.'], ['🌙', 'Les 0:00 són les dotze de la nit (mitjanit). Les 12:00, les dotze del migdia.'], ['🍲', 'Pensa què fas a aquella hora: sopes a les 20:30?']],
-    7: [['🦘', 'Primer salta fins a l’hora en punt, després hores senceres i al final els minuts.'], ['⏰', '60 minuts = 1 hora. Si et surten més de 60 minuts, fes-ne una hora.'], ['🔁', 'Per saber quant falta, compta des d’ara fins a l’hora que vols.']]
+    7: [['🦘', 'Camí 1: primer salta fins a l’hora en punt, després hores senceres i al final els minuts.'], ['🍕', 'Camí 2: primer hores senceres, després quarts (15 minuts cada un) i al final els minuts que queden.'], ['🧮', '2 quarts = 30 minuts, 3 quarts = 45 minuts. Suma-ho tot al final.'], ['⏰', '60 minuts = 1 hora. Si et surten més de 60 minuts, fes-ne una hora.'], ['🔁', 'Per saber quant falta, compta des d’ara fins a l’hora que vols.']]
   };
   function trucs(body, n) {
     body.append(h('div', { class: 'trucs' }, TRUCS[n].map(([e, t]) => h('div', { class: 'card truc' }, h('span', { class: 'truc-e', 'aria-hidden': 'true' }, e), h('p', null, t)))));
