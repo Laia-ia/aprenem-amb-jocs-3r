@@ -3,7 +3,7 @@
 (function (M) {
   const { h } = M;
   const P = M.PARES, H = M.HORA, R = M.REL;
-  const MODES = { nivell: 'Pràctica', repas: 'Repàs intel·ligent', memoria: 'Memòria', uneix: 'Uneix les parelles', posa: 'Posa-hi les agulles', errors: "Caça l'error", sera: 'Quina hora serà?', ordena: 'Ordena el dia', problemes: 'Problemes del dia' };
+  const MODES = { nivell: 'Pràctica', repas: 'Repàs intel·ligent', memoria: 'Memòria', uneix: 'Uneix les parelles', posa: 'Posa-hi les agulles', salta: 'Salta al quart', errors: "Caça l'error", sera: 'Quina hora serà?', ordena: 'Ordena el dia', problemes: 'Problemes del dia' };
   const meves = p => p.sessions.filter(s => s.conc === 'hora');
 
   function resum(p) {

@@ -601,6 +601,10 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .qllegenda span { background: var(--qc); color: var(--qt, #2b2d42); border: 2px solid #2b2d42; border-radius: 99px; padding: 2px 10px; font-weight: 800; font-size: .85rem; }
 .trucs { display: grid; gap: 10px; }
 .q-minuts span { font-size: .95rem; }
+.rq-hit { cursor: pointer; }
+.rq-hit:focus-visible { outline: none; stroke: #ffc93c; stroke-width: 4; }
+.salta-barra { margin: 4px 0; }
+.opts-num { grid-template-columns: repeat(4, 1fr); }
 .recta-quarts { max-width: 440px; }
 .xuleta { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .xuleta th, .xuleta td { padding: 5px 4px; border-bottom: 1px solid #e6e2d8; text-align: left; }

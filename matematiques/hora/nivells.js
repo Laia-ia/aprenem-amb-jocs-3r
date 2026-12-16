@@ -93,7 +93,8 @@
         exempleQ(2 * 60 + 55, [
           'Minut 55: el més proper és el 60, l’hora en punt de l’hora que ve.',
           'Hi falten 60 − 55 = 5 minuts: «les tres menys cinc».']),
-        p('Amb els números de 5 en 5, l’agulla sempre és a 5 minuts d’un quart (o d’en punt): o ja l’ha passat («i cinc») o encara hi ha d’arribar («menys cinc»).')],
+        p('Amb els números de 5 en 5, l’agulla sempre és a 5 minuts d’un quart (o d’en punt): o ja l’ha passat («i cinc») o encara hi ha d’arribar («menys cinc»).'),
+        h('p', { class: 'center' }, h('a', { class: 'btn btn-soft', href: '#/eina/barra' }, '📊 Prova-ho a la barra dels minuts'))],
       5: () => [
         p('Entre dos números hi ha 5 ratlletes: cada ratlleta és 1 minut.'),
         exempleQ(2 * 60 + 13, [

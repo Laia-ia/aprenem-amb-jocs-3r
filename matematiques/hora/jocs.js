@@ -9,6 +9,7 @@
     { id: 'memoria', e: '🃏', t: 'Memòria', d: 'Troba el rellotge i la seva hora.', c: '#ec5f9e' },
     { id: 'uneix', e: '🔗', t: 'Uneix les parelles', d: 'Toca un rellotge i després la seva hora.', c: '#3d9be9' },
     { id: 'posa', e: '👆', t: 'Posa-hi les agulles', d: 'Et diuen una hora i la poses al rellotge.', c: '#2fb67c' },
+    { id: 'salta', e: '🦘', t: 'Salta al quart', d: 'Salts de 5 minuts a la barra i el quart més proper.', c: '#A9592A' },
     { id: 'errors', e: '🕵️', t: "Caça l'error", d: 'Troba els rellotges mal posats.', c: '#e64a4a' },
     { id: 'sera', e: '⏳', t: 'Quina hora serà?', d: 'Quan acaba? Quant dura?', c: '#7b68ee' },
     { id: 'ordena', e: '🗓️', t: 'Ordena el dia', d: 'Posa en ordre les coses del teu dia.', c: '#16a5a0' },
@@ -75,6 +76,70 @@
   };
 
   const JOCS = {
+    /* ---------- Salta al quart: la barra dels minuts (0–60) amb els paquets ----------
+       Per a cada hora de 5 en 5: 1) a quin minut és? (salts de 5) 2) toca el paquet del quart més proper
+       3) ja l'ha passat («i cinc») o encara hi ha d'arribar («menys cinc»)? */
+    salta(main) {
+      const RONDES = 6;
+      shell(main, 'salta', area => {
+        let ronda = 0, bons = 0, total = 0;
+        const usats = new Set();
+        function nova() {
+          area.replaceChildren();
+          let m; do m = M.pick([5, 10, 20, 25, 35, 40, 50, 55]); while (usats.has(m) && usats.size < 8); usats.add(m);
+          const t = M.rand(1, 12) % 12 * 60 + m, qp = H.quartProper(m), marca = H.QMARQUES[qp.q];
+          const barra = h('div', { class: 'salta-barra' });
+          const pas = h('p', { class: 'say center' });
+          const zona = h('div', { class: 'salta-zona' });
+          const fb = h('p', { class: 'feedback', 'aria-live': 'polite' });
+          area.append(h('p', { class: 'muted small center' }, `Ronda ${ronda + 1} de ${RONDES}`),
+            R.rellotge({ t, anella: true, quarts: true, packs: true, amagaTitol: true, petit: true }).el, barra, pas, fb, zona);
+          const dibuixa = o => barra.replaceChildren(H.rectaQuarts(m, Object.assign({ valors: false, camins: false }, o)));
+          const punt = ok => { total++; if (ok) bons++; };
+          // 1. A quin minut és?
+          function pas1() {
+            dibuixa({});
+            pas.textContent = 'Compta de 5 en 5: a quin minut és l’agulla llarga?';
+            let primer = true;
+            const ops = M.shuffle([...new Set([m, m + 5, m - 5, m + 10, m - 10].filter(v => v > 0 && v < 60))].slice(0, 4)).sort((a, b) => a - b);
+            if (!ops.includes(m)) ops[0] = m;
+            zona.replaceChildren(h('div', { class: 'opts opts-num' }, ops.sort((a, b) => a - b).map(v => h('button', { class: 'opt opt-gran', type: 'button', onclick: e => {
+              if (v === m) { punt(primer); fb.className = 'feedback good'; fb.textContent = 'Sí! ' + Array.from({ length: m / 5 }, (_, i) => (i + 1) * 5).join(', ') + '.'; dibuixa({ salts: true }); zona.replaceChildren(); setTimeout(pas2, 1300); }
+              else { primer = false; e.currentTarget.disabled = true; e.currentTarget.classList.add('ko'); M.shake(zona); dibuixa({ salts: 'sense' }); fb.className = 'feedback bad'; fb.textContent = 'Segueix els salts de 5 en 5 fins a l’agulla.'; }
+            } }, String(v)))));
+          }
+          // 2. Toca el paquet del quart més proper
+          function pas2() {
+            fb.textContent = ''; fb.className = 'feedback';
+            pas.textContent = 'Toca el paquet del quart més proper a l’agulla.';
+            let primer = true, fet = false;
+            const onPack = (k, r) => {
+              if (fet) return;
+              if (k === qp.q) { fet = true; punt(primer); r.setAttribute('fill', '#ffe58a'); fb.className = 'feedback good'; fb.textContent = `Sí! ${marca.nom} (${m < marca.m ? marca.m + ' − ' + m : m + ' − ' + marca.m} = ${qp.dist} minuts).`;
+                setTimeout(() => { barra.replaceChildren(H.rectaQuarts(m)); pas3(); }, 1300); }
+              else { primer = false; r.setAttribute('fill', '#f6c9c9'); M.shake(barra); fb.className = 'feedback bad'; fb.textContent = 'Mira els dos camins: compta els minuts de cadascun. Quin és més curt?'; barra.replaceChildren(H.rectaQuarts(m, { valors: false, salts: false, camins: true, onPack })); }
+            };
+            barra.replaceChildren(H.rectaQuarts(m, { valors: false, salts: true, camins: false, onPack }));
+          }
+          // 3. Ja l'ha passat o encara hi ha d'arribar?
+          function pas3() {
+            pas.textContent = `El més proper és ${marca.el}. L’agulla ja l’ha passat o encara hi ha d’arribar?`;
+            let primer = true;
+            const fi = () => { zona.replaceChildren(h('p', { class: 'ex-diu big-diu center' }, R.diu(t, { punt: true })), h('div', { class: 'center' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { ronda++; ronda < RONDES ? nova() : acaba(); } }, ronda + 1 < RONDES ? 'Següent →' : 'Acaba'))); };
+            zona.replaceChildren(h('div', { class: 'opts' }, [[true, '✅ Ja l’ha passat: «i cinc»'], [false, '⏳ Encara hi ha d’arribar: «menys cinc»']].map(([v, txt]) => h('button', { class: 'opt', type: 'button', onclick: e => {
+              if (v === qp.passa) { punt(primer); fb.className = 'feedback good'; fb.textContent = M.pick(M.PRAISE); fi(); }
+              else { primer = false; e.currentTarget.disabled = true; e.currentTarget.classList.add('ko'); M.shake(zona); fb.className = 'feedback bad'; fb.textContent = 'Mira la fletxa: l’agulla és abans o després del quart?'; }
+            } }, txt))));
+          }
+          pas1();
+        }
+        function acaba() {
+          M.logSession('salta', bons, total - bons);
+          M.finish(area, { stars: bons / total >= 0.9 ? 3 : bons / total >= 0.7 ? 2 : 1, lines: [`Has encertat ${bons} de ${total} passos a la primera.`], again: () => { ronda = bons = total = 0; usats.clear(); nova(); } });
+        }
+        nova();
+      }, { nivells: false });
+    },
     /* ---------- Memòria ---------- */
     memoria(main) {
       const start = (area, ns) => {

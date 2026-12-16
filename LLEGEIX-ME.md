@@ -63,6 +63,9 @@ sw.js                         mode sense connexió per a tot el portal
   agrupa cada quart amb el seu «menys cinc» i el seu «i cinc». Si canvies `rellotge.js`, copia'l també a 1r.
 - Nivell 4 (de 5 en 5): `H.quartProper` i `H.rectaQuarts` (recta 0–60 amb els paquets i el camí més curt);
   preguntes «quin quart és més a prop?» i «ja l'ha passat?»; la pràctica gairebé no pregunta en punt ni quarts.
+  Joc «Salta al quart» (salts de 5, tocar el paquet, i/menys cinc) i eina «La barra dels minuts» (+5/−5).
+- `onChange(t, delta)` del rellotge per moure: el `delta` permet portar l'hora del dia (0–1439) i passar sol
+  de matí a tarda en creuar les 12 (Digital i hores del dia, El meu dia).
 - `hora.js`: 7 nivells, caixes de Leitner per hora (`conc.hora.fets`), preguntes i motor de pràctica.
   `nivells.js` (Entén-ho, Trucs, El rellotge, Practica), `eines.js`, `jocs.js`, `app.js` (inici) i `pares.js`.
 - «El meu dia» es guarda a `conc.hora.dia` i els jocs «Ordena el dia» i «Problemes del dia» el fan servir.
