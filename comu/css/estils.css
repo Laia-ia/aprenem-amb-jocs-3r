@@ -600,6 +600,19 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .qllegenda { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
 .qllegenda span { background: var(--qc); color: var(--qt, #2b2d42); border: 2px solid #2b2d42; border-radius: 99px; padding: 2px 10px; font-weight: 800; font-size: .85rem; }
 .trucs { display: grid; gap: 10px; }
+.q-minuts span { font-size: .95rem; }
+.recta-quarts { max-width: 440px; }
+.xuleta { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.xuleta th, .xuleta td { padding: 5px 4px; border-bottom: 1px solid #e6e2d8; text-align: left; }
+.xuleta th { font-size: .8rem; color: var(--muted, #666); }
+.xuleta td:first-child { text-align: center; width: 3rem; font-size: 1.05rem; }
+.xu-quart { background: #f6f3ec; }
+.xu-pack { border-top: 3px solid #2b2d42; }
+.packs-llista { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.pack { display: flex; flex-direction: column; gap: 3px; align-items: center; background: #efeadf; border: 2px solid #2b2d42; border-radius: 14px; padding: 6px 4px; font-size: .8rem; font-weight: 700; text-align: center; }
+.pack > span { padding: 1px 6px; }
+.pack-q { background: var(--qc); color: var(--qt); border-radius: 99px; border: 1.5px solid #2b2d42; }
+.xu-q { display: inline-block; background: var(--qc); color: var(--qt); border: 1.5px solid #2b2d42; border-radius: 99px; padding: 0 8px; font-weight: 800; white-space: nowrap; }
 .truc { display: flex; gap: 12px; align-items: center; }
 .truc p { margin: 0; font-weight: 650; }
 .truc-e { font-size: 2rem; flex: none; }

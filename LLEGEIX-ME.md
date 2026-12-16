@@ -58,7 +58,11 @@ sw.js                         mode sense connexió per a tot el portal
 - `rellotge.js` és una peça independent (només necessita `M.h` i `M.svg`) que es pot copiar a altres cursos:
   l'hora en paraules amb el **sistema català de quarts** (mai «les tres i quart»), el rellotge d'agulles
   (estàtic o per moure, la curta avança sola), el digital i la recta del temps. Els 4 quarts tenen sempre
-  els mateixos colors (`M.REL.QCOLORS`).
+  els mateixos colors (`M.REL.QCOLORS`), pensats per al daltonisme (1r i 3r foscos, 2n i 4t clars), amb
+  `M.REL.QTEXT` per a la lletra de sobre. Agulles: curta blava, llarga negra, amb vora blanca. Opció `packs`:
+  agrupa cada quart amb el seu «menys cinc» i el seu «i cinc». Si canvies `rellotge.js`, copia'l també a 1r.
+- Nivell 4 (de 5 en 5): `H.quartProper` i `H.rectaQuarts` (recta 0–60 amb els paquets i el camí més curt);
+  preguntes «quin quart és més a prop?» i «ja l'ha passat?»; la pràctica gairebé no pregunta en punt ni quarts.
 - `hora.js`: 7 nivells, caixes de Leitner per hora (`conc.hora.fets`), preguntes i motor de pràctica.
   `nivells.js` (Entén-ho, Trucs, El rellotge, Practica), `eines.js`, `jocs.js`, `app.js` (inici) i `pares.js`.
 - «El meu dia» es guarda a `conc.hora.dia` i els jocs «Ordena el dia» i «Problemes del dia» el fan servir.
