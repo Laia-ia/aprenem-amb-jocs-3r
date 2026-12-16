@@ -224,9 +224,26 @@
         h('li', null, 'Mira la franja del dia per saber si és matí, migdia, tarda, vespre o nit.')),
       H.franja(t, { marca: false }));
   };
+  /* Dos camins per fer salts a la recta del temps (tots dos valen; cadascú tria el que li va millor):
+     A) fins a l'hora en punt, hores senceres i els minuts que queden; B) hores, quarts i minuts */
+  H.METODES = [
+    { id: 'punt', nom: '🕐 Camí 1: fins a l’en punt', passos: ['Primer salta fins a l’hora en punt.', 'Després salta hores senceres.', 'Al final, els minuts que queden. Suma tots els salts.'], salts: (a, b) => R.saltsNaturals(a, b) },
+    { id: 'quarts', nom: '🍕 Camí 2: hores, quarts i minuts', passos: ['Primer salta hores senceres (+1 h) mentre no et passis.', 'Després salta quarts (+15 min).', 'Al final, els minuts que queden. Suma tots els salts.'], salts: (a, b) => R.saltsQuarts(a, b) }];
+  /* «1 h + 2 quarts + 5 min = 1 hora i 35 minuts» */
+  H.sumaSalts = (salts, des) => {
+    const grups = []; let t = des; // salts seguits del mateix tipus junts, en l'ordre de la recta
+    salts.forEach(s => { const d = s.fins - t, tip = s.text === '+1 h' ? 'h' : s.text === '+1 quart' ? 'q' : 'm'; t = s.fins;
+      const g = grups[grups.length - 1]; if (g && g.tip === tip && tip !== 'm') { g.n++; g.min += d; } else grups.push({ tip, n: 1, min: d }); });
+    const txt = g => g.tip === 'h' ? g.n + ' h' : g.tip === 'q' ? g.n + (g.n === 1 ? ' quart' : ' quarts') + ' (' + g.min + ' min)' : g.min + ' min';
+    return grups.map(txt).join(' + ') + ' = ' + R.durada(t - des);
+  };
   H.pistaDurada = (des, fins, amagaFinal) => h('div', { class: 'hint card' }, h('p', { class: 'hint-title' }, '💡 Fes salts a la recta del temps'),
-    h('ol', { class: 'hint-steps' }, h('li', null, 'Primer salta fins a l’hora en punt.'), h('li', null, 'Després salta hores senceres.'), h('li', null, 'Al final, els minuts que queden. Suma tots els salts.')),
+    h('p', { class: 'small' }, 'Tria el camí que et vagi millor:'),
+    H.METODES.map(mt => h('div', null, h('p', { class: 'hint-sub' }, mt.nom), h('ol', { class: 'hint-steps' }, mt.passos.map(x => h('li', null, x))))),
     R.recta(des, fins, { amagaFinal }));
+  /* Solució amb els dos camins */
+  H.dosCamins = (des, fins) => h('div', { class: 'dos-camins' }, H.METODES.map(mt => { const sl = mt.salts(des, fins);
+    return h('div', { class: 'cami' }, h('p', { class: 'hint-sub' }, mt.nom), R.recta(des, fins, { salts: sl }), h('p', { class: 'small center' }, H.sumaSalts(sl, des))); }));
 
   /* Franja del dia (24 h) amb els moments i una marca */
   H.franja = function (t, { marca = true, activitats = [] } = {}) {
@@ -284,12 +301,12 @@
     if (tipus === 'sera') {
       return { clau: H.clau(7, dur), n, tipus: 'opcions', enunciat: `${ACT[0]} ${ACT[1]} comença a l’hora del rellotge i dura ${R.durada(dur)}. A quina hora acaba?`,
         visual: () => R.rellotge({ t: des }).el, opcions: H.opcionsDurada(fins, x => R.aLes(x)), pista: () => H.pistaDurada(des, fins, true),
-        solucio: () => h('div', { class: 'center' }, R.recta(des, fins, { salts: R.saltsNaturals(des, fins) }), h('p', { class: 'say' }, 'Acaba ' + R.aLes(fins, { punt: true }).toLowerCase())) };
+        solucio: () => h('div', { class: 'center' }, H.dosCamins(des, fins), h('p', { class: 'say' }, 'Acaba ' + R.aLes(fins, { punt: true }).toLowerCase())) };
     }
     return { clau: H.clau(7, dur), n, tipus: 'teclat', enunciat: `${ACT[0]} ${ACT[1]} comença a les ${R.dig(des)} i acaba a les ${R.dig(fins)}. Quants minuts dura?`,
       visual: () => h('div', { class: 'duo' }, R.rellotge({ t: des, petit: true }).el, h('span', { class: 'duo-fl' }, '→'), R.rellotge({ t: fins, petit: true }).el),
       objectiu: dur, unitat: 'minuts', pista: () => H.pistaDurada(des, fins, false),
-      solucio: () => h('div', { class: 'center' }, R.recta(des, fins, { salts: R.saltsNaturals(des, fins) }), h('p', { class: 'say' }, `Dura ${dur} minuts (${R.durada(dur)}).`)) };
+      solucio: () => h('div', { class: 'center' }, H.dosCamins(des, fins), h('p', { class: 'say' }, `Dura ${dur} minuts (${R.durada(dur)}).`)) };
   };
   H.opcions24 = function (t, mostra) {
     const c = [t + 720, t - 720, t + 60, t - 60, t + 15, t - 15].map(x => ((x % 1440) + 1440) % 1440);
